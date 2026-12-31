@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, setPersistence, inMemoryPersistence } from 'firebase/auth';
 import { getFirestore, doc, getDoc, collection, onSnapshot, setDoc, deleteDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
-import { getFunctions, httpsCallable } from 'firebase/functions';
 import { ArrowRight, BadgeCheck, BookUser, Boxes, BriefcaseBusiness, ClipboardList, Eye, EyeOff, FileText, HeartPulse, LockKeyhole, LogOut, Package, Search, ShieldCheck, ShoppingBasket, Sparkles, UserRound, Users, Swords, ScrollText, Maximize, Minimize, Trash2 } from 'lucide-react';
 import { auth, db, firebaseConfig } from './services/firebase';
 
@@ -427,18 +426,13 @@ function MasterHome({onLogout}:{onLogout:()=>void}) {
   }
   async function deleteAccount(account:AccountRow) {
     const label=account.playerName || account.username;
-    if(!window.confirm(`Excluir definitivamente a conta de ${label}? O perfil, o nome de usuário e o login do Firebase Authentication serão removidos. Essa ação não pode ser desfeita.`)) return;
+    if(!window.confirm(`Excluir a conta de ${label}? O perfil e o vínculo do nome de usuário serão removidos do Hypermercado. Depois, para remover também o login, exclua o usuário manualmente no Firebase Authentication.`)) return;
     try {
-      const functions=getFunctions(auth.app);
-      const deletePlayerAccount=httpsCallable(functions,'deletePlayerAccount');
-      await deletePlayerAccount({uid:account.id});
+      await deleteDoc(doc(db,'usuarios',account.id));
+      await deleteDoc(doc(db,'usernames',account.username));
       setDeleteMenuFor(null);
-      notify('Conta e login excluídos definitivamente do Hypermercado.');
-    } catch(error:any) {
-      console.error('Erro ao excluir conta:',error);
-      const code=error?.code || '';
-      notify(code==='functions/unauthenticated'?'Sua sessão expirou. Entre novamente como mestre.':code==='functions/permission-denied'?'Somente o mestre pode excluir contas.':code==='functions/not-found'?'A função de exclusão ainda não foi publicada no Firebase.':'Não foi possível excluir a conta do Authentication. Verifique se a Cloud Function foi implantada.','error');
-    }
+      notify('Cadastro removido. Falta excluir o login manualmente no Firebase Authentication.');
+    } catch { notify('Não foi possível excluir a conta. Confira as regras do Firestore.','error'); }
   }
   if(selectedPlayer) return <PlayerHome uid={selectedPlayer.id} masterMode profile={{name:selectedPlayer.character?.characterName||selectedPlayer.characterName||'',className:selectedPlayer.character?.className||'',race:selectedPlayer.character?.race||'',origin:selectedPlayer.character?.origin||'',sector:selectedPlayer.character?.sector||'',role:selectedPlayer.character?.role||'',playerName:selectedPlayer.playerName||selectedPlayer.username,hp:selectedPlayer.character?.vitality?.current??10,hpMax:selectedPlayer.character?.vitality?.max??10,sanity:selectedPlayer.character?.sanity?.current??10,sanityMax:selectedPlayer.character?.sanity?.max??10,description:selectedPlayer.character?.description||'',photo:selectedPlayer.character?.photo||'',attributes:selectedPlayer.character?.attributes||{FOR:10,AGI:10,INT:10,PRE:10,VIG:10}}} onLogout={()=>setSelectedPlayer(null)} />;
   return <div className="app-shell"><Topbar role="ADMINISTRAÇÃO · MESTRE" onLogout={onLogout}/><main className="content"><div className="page-kicker">GESTÃO DE PESSOAS <span>/</span> VISÃO GERAL</div><div className="welcome-row"><div><span className="eyebrow">PAINEL ADMINISTRATIVO</span><h1>Central de colaboradores</h1><p className="subhead">Acompanhe os jogadores e consulte os registros da campanha.</p></div><span className="admin-seal"><ShieldCheck size={17}/> ACESSO DO MESTRE</span></div><div className="stats-grid"><Stat icon={<Users/>} label="JOGADORES CADASTRADOS" value={String(players.length)}/><Stat icon={<FileText/>} label="FICHAS REGISTRADAS" value={String(players.filter(p=>p.characterName).length)}/><Stat icon={<BadgeCheck/>} label="CAMPANHA" value="ATIVA"/></div><section className="directory"><div className="directory-head"><div><span className="eyebrow">QUADRO DE PESSOAL</span><h2>Jogadores e fichas</h2></div><span className="count-label">LISTAGEM DE ACESSOS</span></div><div className="directory-tools"><div className="search-box"><Search size={17}/><input placeholder="Buscar jogador ou personagem" value={query} onChange={e=>setQuery(e.target.value)}/></div><button className="outline-button" onClick={()=>{setFeedback('');setFormOpen(v=>!v)}}><Users size={16}/> Novo jogador</button></div>
