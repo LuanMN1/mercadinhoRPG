@@ -4,7 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isMaster() {
       return request.auth != null
-        && request.auth.uid == 'XFc6aZlLhbTbfKeplmIq2ke0fme2';
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == 'mestre';
     }
 
     function isOwner(userId) {

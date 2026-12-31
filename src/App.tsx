@@ -11,7 +11,6 @@ type AccountRow = { id:string; username:string; playerName?:string; role:string;
 type PreviewProfile = {name:string; playerName?:string; className:string; race:string; origin:string; sector:string; role:string; hp:number; hpMax:number; sanity:number; sanityMax:number; description?:string; photo?:string; attributes?:Record<string,number>};
 
 // O login usa um e-mail interno derivado do nome de usuário; o jogador nunca precisa informar e-mail.
-const MASTER_UID = 'XFc6aZlLhbTbfKeplmIq2ke0fme2';
 function usernameEmail(username: string) { return `${username}@hypermercado.app`; }
 
 const ORIGINS = [
@@ -111,7 +110,7 @@ export default function App() {
         return;
       }
       setPlayerUid(user.uid);
-      if (data.role === 'mestre' && user.uid === MASTER_UID) setScreen('master');
+      if (data.role === 'mestre') setScreen('master');
       else if (data.role === 'jogador') {
         setProfile(old=>({...old,name:data.character?.characterName || data.characterName || data.username || 'Colaborador',className:data.character?.className || '',race:data.character?.race || '',origin:data.character?.origin || '',sector:data.character?.sector || '',role:data.character?.role || '',hp:data.character?.vitality?.current ?? 10,hpMax:data.character?.vitality?.max ?? 10,sanity:data.character?.sanity?.current ?? 10,sanityMax:data.character?.sanity?.max ?? 10,description:data.character?.description || '',playerName:data.playerName || data.username || '',photo:data.character?.photo || '',attributes:data.character?.attributes || {FOR:10,AGI:10,INT:10,PRE:10,VIG:10}}));
         setScreen('player');
