@@ -1,0 +1,22 @@
+HYPERMERCADO — ATUALIZAÇÃO
+
+1. Extraia o ZIP e substitua os arquivos do projeto atual pelos arquivos desta versão.
+2. O arquivo Firebase já está no caminho src/services/firebase.ts.
+3. Execute npm install (se necessário) e depois npm run dev.
+4. IMPORTANTE: publique também as regras atualizadas de firestore.rules no Firebase Console > Firestore Database > Regras.
+   As regras permitem que cada jogador atualize apenas os campos editáveis da própria ficha, incluindo descrição, atributos, perícias, habilidades, inventário, história/lore e anotações do jogador. O mestre mantém o controle administrativo.
+
+ALTERAÇÕES DESTA VERSÃO
+- Inventário mantém paginação de 5 itens por página.
+- Caixa de inventário vazio reduzida para evitar rolagem interna desnecessária.
+- Histórico: observações do jogador editáveis no espaço superior esquerdo.
+- Observações do mestre permanecem no espaço superior direito.
+- História/lore editável pelo jogador em uma caixa ampla abaixo dos dois campos superiores.
+- História/lore e observações do jogador são salvas automaticamente no Firestore.
+
+
+ATUALIZAÇÃO — EXCLUSÃO DE FICHA E CONTA
+- O botão agora se chama “Excluir” e abre opções.
+- “Excluir ficha” remove os dados da ficha e mantém o login, mas bloqueia a entrada até o mestre criar uma nova ficha.
+- “Excluir conta do usuário” remove o perfil do Firestore e a reserva do nome de usuário, bloqueando o acesso ao site.
+- A exclusão definitiva do usuário no Firebase Authentication ainda exige uma Cloud Function/Admin SDK no backend; o frontend não pode apagar com segurança a conta de outra pessoa.
