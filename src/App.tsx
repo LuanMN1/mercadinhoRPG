@@ -11,7 +11,7 @@ type AccountRow = { id:string; username:string; playerName?:string; role:string;
 type PreviewProfile = {name:string; playerName?:string; className:string; race:string; origin:string; sector:string; role:string; hp:number; hpMax:number; sanity:number; sanityMax:number; description?:string; photo?:string; attributes?:Record<string,number>};
 
 // O login usa um e-mail interno derivado do nome de usuário; o jogador nunca precisa informar e-mail.
-const MASTER_UID = 'vcIQLg5XBtguLS0slkRMPVTXozF3';
+const MASTER_UID = 'XFc6aZlLhbTbfKeplmIq2ke0fme2';
 function usernameEmail(username: string) { return `${username}@hypermercado.app`; }
 
 const ORIGINS = [
